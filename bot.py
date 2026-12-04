@@ -3,23 +3,40 @@ import json
 import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
-# ▶️ Cargar token desde las Variables de Entorno
+# ▶️ Cargar variables desde las Variables de Entorno de Railway
 TOKEN = os.getenv("BOT_TOKEN")
+GRUPO_ID_ENV = os.getenv("GRUPO_ID")
+PROPIETARIO_ID_ENV = os.getenv("PROPIETARIO_ID")
+GRUPO_ENLACE = os.getenv("GRUPO_ENLACE", "https://t.me/+kIN_CgyaWP5lZDUx")
 
 if not TOKEN:
     raise ValueError("❌ No se encontró la variable de entorno BOT_TOKEN en Railway.")
 
-bot = telebot.TeleBot(TOKEN)
+if not GRUPO_ID_ENV:
+    raise ValueError("❌ No se encontró la variable de entorno GRUPO_ID en Railway.")
 
-# 📁 Archivo donde se guardan los usuarios
-DATA_FILE = "/data/usuarios.txt"
+if not PROPIETARIO_ID_ENV:
+    raise ValueError("❌ No se encontró la variable de entorno PROPIETARIO_ID en Railway.")
+
+GRUPO_ID = int(GRUPO_ID_ENV)
+PROPIETARIO_ID = int(PROPIETARIO_ID_ENV)
 
 # 👑 Lista de administradores por ID de Telegram
-ADMINS = [5504611412]
+ADMINS = [PROPIETARIO_ID]
 
-# ⚙️ Configuración de bienvenida
+# ⚙️ Configuración de bienvenida y grupo
 CREDITOS_REGALO = 25
+GRUPO_ID = -1004457444962
 GRUPO_ENLACE = "https://t.me/+kIN_CgyaWP5lZDUx"
+
+
+def usuario_en_grupo(user_id):
+    try:
+        miembro = bot.get_chat_member(GRUPO_ID, user_id)
+        return miembro.status in ["member", "administrator", "creator"]
+    except Exception:
+        return False
+
 
 # ===========================
 # /start
@@ -106,41 +123,61 @@ def handle_register(call):
         bot.edit_message_text("📌 Ya estás registrado en el sistema.",
                               chat_id=call.message.chat.id,
                               message_id=call.message.message_id)
-    else:
-        # Guardar usuario con 25 créditos iniciales
-        with open(DATA_FILE, "a") as f:
-            f.write(f"{user_id},{username},{CREDITOS_REGALO}\n")
-        
-        # Mensaje al usuario recién registrado con botón para unirse al grupo
+        return
+
+    if not usuario_en_grupo(user_id):
         markup = InlineKeyboardMarkup()
         btn_grupo = InlineKeyboardButton("🚀 👥 Unirse al Grupo Oficial ✨", url=GRUPO_ENLACE)
+        btn_reintentar = InlineKeyboardButton("✨ 📥 Registrarme ¡Gratis! 🎁", callback_data="registrar")
         markup.add(btn_grupo)
+        markup.add(btn_reintentar)
 
         bot.edit_message_text(
-            f"🎉 **¡Registro completado exitosamente!**\n\n"
-            f"🎁 Has recibido un bono de bienvenida de **{CREDITOS_REGALO} créditos**.\n"
-            f"💰 **Saldo actual:** {CREDITOS_REGALO} créditos.\n\n"
-            f"📢 ¡Únete a nuestro grupo oficial para conocer nuestros otros bots y novedades!",
+            f"⚠️ **¡Debes unirte al grupo oficial para recibir tus {CREDITOS_REGALO} créditos gratis!**\n\n"
+            f"1️⃣ Únete aquí: [Haz clic para unirte al Grupo]({GRUPO_ENLACE})\n"
+            f"2️⃣ Una vez dentro, pulsa nuevamente **Registrarme ¡Gratis!**.",
             chat_id=call.message.chat.id,
             message_id=call.message.message_id,
             parse_mode="Markdown",
+            disable_web_page_preview=True,
             reply_markup=markup
         )
+        return
 
-        # 🚨 Alerta solo al Administrador sobre el nuevo registro
-        for admin_id in ADMINS:
-            try:
-                bot.send_message(
-                    admin_id,
-                    f"🚨 **NUEVO USUARIO REGISTRADO**\n\n"
-                    f"👤 **Nombre:** {first_name}\n"
-                    f"🏷 **Username:** @{username}\n"
-                    f"🆔 **ID:** `{user_id}`\n"
-                    f"🎁 **Bono entregado:** {CREDITOS_REGALO} créditos",
-                    parse_mode="Markdown"
-                )
-            except Exception:
-                pass
+    # Guardar usuario con 25 créditos iniciales
+    with open(DATA_FILE, "a") as f:
+        f.write(f"{user_id},{username},{CREDITOS_REGALO}\n")
+
+    # Mensaje al usuario recién registrado con botón para unirse al grupo
+    markup = InlineKeyboardMarkup()
+    btn_grupo = InlineKeyboardButton("🚀 👥 Unirse al Grupo Oficial ✨", url=GRUPO_ENLACE)
+    markup.add(btn_grupo)
+
+    bot.edit_message_text(
+        f"🎉 **¡Registro completado exitosamente!**\n\n"
+        f"🎁 Has recibido un bono de bienvenida de **{CREDITOS_REGALO} créditos**.\n"
+        f"💰 **Saldo actual:** {CREDITOS_REGALO} créditos.\n\n"
+        f"📢 ¡Únete a nuestro grupo oficial para conocer nuestros otros bots y novedades!",
+        chat_id=call.message.chat.id,
+        message_id=call.message.message_id,
+        parse_mode="Markdown",
+        reply_markup=markup
+    )
+
+    # 🚨 Alerta solo al Administrador sobre el nuevo registro
+    for admin_id in ADMINS:
+        try:
+            bot.send_message(
+                admin_id,
+                f"🚨 **NUEVO USUARIO REGISTRADO**\n\n"
+                f"👤 **Nombre:** {first_name}\n"
+                f"🏷 **Username:** @{username}\n"
+                f"🆔 **ID:** `{user_id}`\n"
+                f"🎁 **Bono entregado:** {CREDITOS_REGALO} créditos",
+                parse_mode="Markdown"
+            )
+        except Exception:
+            pass
 
 
 # ===========================
