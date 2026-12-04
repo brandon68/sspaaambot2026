@@ -658,7 +658,69 @@ def anuncio_directo(message):
         f"✅ Anuncio enviado.\n\n📤 Enviados: {enviados}\n❌ Errores: {errores}"
     )
 
+# ===========================
+# /eliminar (solo admins)
+# ===========================
+@bot.message_handler(commands=["eliminar"])
+def eliminar_usuario(message):
+    if message.from_user.id not in ADMINS:
+        bot.reply_to(message, "⛔ No tienes permiso para usar este comando.")
+        return
 
+    partes = message.text.split()
+
+    if len(partes) != 2:
+        bot.reply_to(
+            message,
+            "❌ Uso:\n/eliminar @usuario\n/eliminar 5504611412"
+        )
+        return
+
+    objetivo = partes[1].replace("@", "")
+
+    if not os.path.exists(DATA_FILE):
+        bot.reply_to(message, "⚠️ No hay usuarios registrados aún.")
+        return
+
+    with open(DATA_FILE, "r") as f:
+        lineas = f.readlines()
+
+    nuevas_lineas = []
+    eliminado = False
+    target_uid = ""
+    target_uname = ""
+
+    for line in lineas:
+        parts = line.strip().split(",")
+
+        if len(parts) < 3:
+            nuevas_lineas.append(line)
+            continue
+
+        uid, uname, _ = parts[0], parts[1], parts[2]
+
+        if uid == objetivo or uname.lower() == objetivo.lower():
+            eliminado = True
+            target_uid = uid
+            target_uname = uname
+        else:
+            nuevas_lineas.append(line)
+
+    if eliminado:
+        with open(DATA_FILE, "w") as f:
+            f.writelines(nuevas_lineas)
+
+        bot.send_message(
+            message.chat.id,
+            f"🗑️ **Usuario eliminado**\n\n"
+            f"👤 **Usuario:** @{target_uname} (`{target_uid}`)",
+            parse_mode="Markdown"
+        )
+    else:
+        bot.send_message(
+            message.chat.id,
+            f"❌ Usuario o ID '{objetivo}' no encontrado."
+        )
 # ===========================
 # /broadcast (solo admins)
 # ===========================
