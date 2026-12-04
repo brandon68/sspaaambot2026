@@ -43,17 +43,17 @@ def send_welcome(message):
     markup = InlineKeyboardMarkup()
 
     if not registrado:
-        btn_registrar = InlineKeyboardButton("📥 Registrarme", callback_data="registrar")
+        btn_registrar = InlineKeyboardButton("✨ 📥 Registrarme ¡Gratis! 🎁", callback_data="registrar")
         markup.add(btn_registrar)
 
-    btn_creditos = InlineKeyboardButton("💰 Ver mis créditos", callback_data="ver_creditos")
+    btn_creditos = InlineKeyboardButton("💎 💰 Ver mis créditos 📊", callback_data="ver_creditos")
     markup.add(btn_creditos)
 
-    btn_mail = InlineKeyboardButton("BOTSPAM MAIL", callback_data="botspam_mail")
-    btn_sms = InlineKeyboardButton("BOTSPAM SMS", callback_data="botspam_sms")
+    btn_mail = InlineKeyboardButton("📧 ⚡ BOTSPAM MAIL", callback_data="botspam_mail")
+    btn_sms = InlineKeyboardButton("📱 ⚡ BOTSPAM SMS", callback_data="botspam_sms")
     markup.add(btn_mail, btn_sms)
 
-    btn_comprar = InlineKeyboardButton("Comprar créditos", url="https://t.me/JUANPER33Z")
+    btn_comprar = InlineKeyboardButton("🛒 💳 Comprar créditos 🔥", url="https://t.me/JUANPER33Z")
     markup.add(btn_comprar)
 
     texto_bienvenida = (
@@ -113,7 +113,7 @@ def handle_register(call):
         
         # Mensaje al usuario recién registrado con botón para unirse al grupo
         markup = InlineKeyboardMarkup()
-        btn_grupo = InlineKeyboardButton("👥 Unirse al Grupo Oficial", url=GRUPO_ENLACE)
+        btn_grupo = InlineKeyboardButton("🚀 👥 Unirse al Grupo Oficial ✨", url=GRUPO_ENLACE)
         markup.add(btn_grupo)
 
         bot.edit_message_text(
