@@ -7,7 +7,8 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 TOKEN = os.getenv("BOT_TOKEN")
 GRUPO_ID_ENV = os.getenv("GRUPO_ID")
 PROPIETARIO_ID_ENV = os.getenv("PROPIETARIO_ID")
-GRUPO_ENLACE = os.getenv("GRUPO_ENLACE", "https://t.me/+kIN_CgyaWP5lZDUx")
+GRUPO_ENLACE = os.getenv("GRUPO_ENLACE", "")
+DATA_FILE = os.getenv("DATA_FILE", "/data/usuarios.txt")
 
 if not TOKEN:
     raise ValueError("❌ No se encontró la variable de entorno BOT_TOKEN en Railway.")
@@ -24,10 +25,8 @@ PROPIETARIO_ID = int(PROPIETARIO_ID_ENV)
 # 👑 Lista de administradores por ID de Telegram
 ADMINS = [PROPIETARIO_ID]
 
-# ⚙️ Configuración de bienvenida y grupo
+# ⚙️ Configuración de bienvenida
 CREDITOS_REGALO = 25
-GRUPO_ID = -1004457444962
-GRUPO_ENLACE = "https://t.me/+kIN_CgyaWP5lZDUx"
 
 
 def usuario_en_grupo(user_id):
@@ -73,6 +72,12 @@ def send_welcome(message):
     btn_comprar = InlineKeyboardButton("🛒 💳 Comprar créditos 🔥", url="https://t.me/JUANPER33Z")
     markup.add(btn_comprar)
 
+    grupo_linea = (
+        f"👉 [Haz clic aquí para unirte al Grupo]({GRUPO_ENLACE})\n\n"
+        if GRUPO_ENLACE
+        else "👉 Pide el enlace del grupo al administrador.\n\n"
+    )
+
     texto_bienvenida = (
         f"¡Bienvenido de nuevo al **Bot Spam Mail & SMS**! 🤖\n\n"
         f"👤 **Usuario:** @{username}\n"
@@ -80,7 +85,7 @@ def send_welcome(message):
         f"💳 **Créditos disponibles:** {creditos}\n\n"
         f"🌐 **Comunidad y más Bots:**\n"
         f"¿Quieres conocer todos los bots que tenemos disponibles? ¡Únete a nuestro grupo oficial!\n"
-        f"👉 [Haz clic aquí para unirte al Grupo]({GRUPO_ENLACE})\n\n"
+        f"{grupo_linea}"
         f"🛒 **Soporte y Ventas:**\n"
         f"Para adquirir más créditos contacta directamente a nuestro administrador de confianza: @JUANPER33Z ⚡️\n\n"
         f"📝 **¿Cómo usarlo?**\n"
@@ -109,6 +114,10 @@ def handle_register(call):
     username = call.from_user.username or "SinUsername"
     first_name = call.from_user.first_name or "Usuario"
 
+    carpeta_datos = os.path.dirname(DATA_FILE)
+    if carpeta_datos:
+        os.makedirs(carpeta_datos, exist_ok=True)
+
     if not os.path.exists(DATA_FILE):
         open(DATA_FILE, "w").close()
 
@@ -127,14 +136,21 @@ def handle_register(call):
 
     if not usuario_en_grupo(user_id):
         markup = InlineKeyboardMarkup()
-        btn_grupo = InlineKeyboardButton("🚀 👥 Unirse al Grupo Oficial ✨", url=GRUPO_ENLACE)
+        if GRUPO_ENLACE:
+            btn_grupo = InlineKeyboardButton("🚀 👥 Unirse al Grupo Oficial ✨", url=GRUPO_ENLACE)
+            markup.add(btn_grupo)
         btn_reintentar = InlineKeyboardButton("✨ 📥 Registrarme ¡Gratis! 🎁", callback_data="registrar")
-        markup.add(btn_grupo)
         markup.add(btn_reintentar)
+
+        enlace_texto = (
+            f"1️⃣ Únete aquí: [Haz clic para unirte al Grupo]({GRUPO_ENLACE})\n"
+            if GRUPO_ENLACE
+            else "1️⃣ Únete primero a nuestro grupo oficial.\n"
+        )
 
         bot.edit_message_text(
             f"⚠️ **¡Debes unirte al grupo oficial para recibir tus {CREDITOS_REGALO} créditos gratis!**\n\n"
-            f"1️⃣ Únete aquí: [Haz clic para unirte al Grupo]({GRUPO_ENLACE})\n"
+            f"{enlace_texto}"
             f"2️⃣ Una vez dentro, pulsa nuevamente **Registrarme ¡Gratis!**.",
             chat_id=call.message.chat.id,
             message_id=call.message.message_id,
@@ -150,8 +166,9 @@ def handle_register(call):
 
     # Mensaje al usuario recién registrado con botón para unirse al grupo
     markup = InlineKeyboardMarkup()
-    btn_grupo = InlineKeyboardButton("🚀 👥 Unirse al Grupo Oficial ✨", url=GRUPO_ENLACE)
-    markup.add(btn_grupo)
+    if GRUPO_ENLACE:
+        btn_grupo = InlineKeyboardButton("🚀 👥 Unirse al Grupo Oficial ✨", url=GRUPO_ENLACE)
+        markup.add(btn_grupo)
 
     bot.edit_message_text(
         f"🎉 **¡Registro completado exitosamente!**\n\n"
@@ -161,7 +178,7 @@ def handle_register(call):
         chat_id=call.message.chat.id,
         message_id=call.message.message_id,
         parse_mode="Markdown",
-        reply_markup=markup
+        reply_markup=markup if GRUPO_ENLACE else None
     )
 
     # 🚨 Alerta solo al Administrador sobre el nuevo registro
