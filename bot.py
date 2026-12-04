@@ -22,6 +22,9 @@ if not PROPIETARIO_ID_ENV:
 GRUPO_ID = int(GRUPO_ID_ENV)
 PROPIETARIO_ID = int(PROPIETARIO_ID_ENV)
 
+# 🤖 Inicializar instancia del bot
+bot = telebot.TeleBot(TOKEN)
+
 # 👑 Lista de administradores por ID de Telegram
 ADMINS = [PROPIETARIO_ID]
 
