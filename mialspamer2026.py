@@ -4,6 +4,7 @@ import requests, sys
 import traceback
 import json
 import re
+import random
 
 # Recibe email como argumento (igual que tu script SMS)
 if len(sys.argv) < 2:
@@ -1257,4 +1258,105 @@ response_connection = requests.post(url_connection, json=payload_connection, hea
 # Mostrar respuesta final
 print(response_connection.status_code)
 print(response_connection.text)    
+
+
+
+# =====================================
+# MISENVIOS REGISTER
+# =====================================
+rdomnum2 = random.randint(1000, 9999)
+rdomnum = random.randint(11, 99)
+
+misenvios_register_url = "https://seller.misenvios.mx/api/auth/register"
+
+misenvios_register_headers = {
+    "Content-Type": "application/json",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0.3987.149 Safari/537.36",
+    "Pragma": "no-cache",
+    "Accept": "*/*"
+}
+
+misenvios_register_data = {
+    "nombre": "juan",
+    "apellido": "perez",
+    "email": USER,
+    "whatsapp": f"2481{rdomnum}{rdomnum2}",
+    "password": "Gearsofwar3@",
+    "accept_terms": True,
+    "accept_privacy": True
+}
+
+try:
+    r = s.post(
+        misenvios_register_url,
+        headers=misenvios_register_headers,
+        json=misenvios_register_data,
+        timeout=10
+    )
+    print("MISENVIOS REGISTER:", r.status_code)
+    print(r.text)
+except Exception as e:
+    print("MISENVIOS REGISTER ERROR:", e)
+    
+# =====================================
+# MISENVIOS RESEND VERIFICATION
+# =====================================
+
+misenvios_resend_url = "https://seller.misenvios.mx/api/auth/resend-verification"
+
+misenvios_resend_headers = {
+    "Content-Type": "application/json",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0.3987.149 Safari/537.36",
+    "Pragma": "no-cache",
+    "Accept": "*/*"
+}
+
+misenvios_resend_data = {
+    "email": USER
+}
+
+try:
+    r = s.post(
+        misenvios_resend_url,
+        headers=misenvios_resend_headers,
+        json=misenvios_resend_data,
+        timeout=10
+    )
+
+    print("MISENVIOS RESEND:", r.status_code)
+    print(r.text)
+
+except Exception as e:
+    print("MISENVIOS RESEND ERROR:", e)
+
+# =====================================
+# MISENVIOS FORGOT PASSWORD
+# =====================================
+
+misenvios_recovery_url = "https://seller.misenvios.mx/api/auth/forgot-password"
+
+misenvios_recovery_headers = {
+    "Content-Type": "application/json",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0.3987.149 Safari/537.36",
+    "Pragma": "no-cache",
+    "Accept": "*/*"
+}
+
+misenvios_recovery_data = {
+    "email": USER
+}
+
+try:
+    r = s.post(
+        misenvios_recovery_url,
+        headers=misenvios_recovery_headers,
+        json=misenvios_recovery_data,
+        timeout=10
+    )
+
+    print("MISENVIOS RECOVERY:", r.status_code)
+    print(r.text)
+
+except Exception as e:
+    print("MISENVIOS RECOVERY ERROR:", e)
     
